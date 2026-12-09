@@ -132,21 +132,27 @@
     return c;
   }
 
-  // 用每个命中的第一条建议替换（建议中带括号说明的不替换）
+  // 第一条建议是「删除…」类操作说明时删掉命中词；是可直接替换的词时替换；
+  // 带括号说明、占位符（X / ……）或「写明…」类需要人工改写的建议，保留原词。
+  function suggestionAction(s) {
+    if (!s) return { keep: true };
+    if (/^[（(]?删除/.test(s)) return { text: "" };
+    if (/[（(]|……|X|^(如实)?写明/.test(s)) return { keep: true };
+    return { text: s };
+  }
+
   function applySuggestions(text, hits) {
     var out = "", pos = 0;
     hits.forEach(function (h) {
       out += text.slice(pos, h.start);
-      var s = (h.item.suggest || [])[0];
-      if (s && !/[（(]/.test(s) && s !== "删除") out += s;
-      else if (s === "删除") out += "";
-      else out += h.text;
+      var a = suggestionAction((h.item.suggest || [])[0]);
+      out += a.keep ? h.text : a.text;
       pos = h.end;
     });
     return out + text.slice(pos);
   }
 
-  var api = { scan: scan, group: group, levelCount: levelCount, applySuggestions: applySuggestions, compile: compile, inNegation: inNegation, inUrl: inUrl };
+  var api = { scan: scan, group: group, levelCount: levelCount, applySuggestions: applySuggestions, suggestionAction: suggestionAction, compile: compile, inNegation: inNegation, inUrl: inUrl };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AdlawCore = api;
 })(this);

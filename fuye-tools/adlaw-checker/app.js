@@ -70,15 +70,19 @@
 
   var SAMPLE = "全网最火的副业项目！新手无脑操作，日赚300+，稳赚不赔零风险，100%能出单。\n这是第一步：注册账号。国家级认证导师带你躺赚，包教包会，月入过万不是梦。\n想要资料的加VX，或者私信我。顺便说一句，这款茶还能降血压。";
 
+  function updateCount() { $("count").textContent = $("input").value.length + " 字"; }
+  function setText(t) { $("input").value = t; updateCount(); }
+
   document.addEventListener("DOMContentLoaded", function () {
     renderCats();
     $("custom").value = lsGet(LS_CUSTOM, "");
     $("btn-check").addEventListener("click", run);
-    $("btn-sample").addEventListener("click", function () { $("input").value = SAMPLE; run(); });
-    $("btn-clear").addEventListener("click", function () { $("input").value = ""; $("result").hidden = true; $("input").focus(); });
+    $("btn-sample").addEventListener("click", function () { setText(SAMPLE); run(); });
+    $("btn-clear").addEventListener("click", function () { setText(""); $("result").hidden = true; $("input").focus(); });
     $("btn-replace").addEventListener("click", function () {
-      if (!lastHits.length) return;
-      $("input").value = Core.applySuggestions($("input").value, lastHits);
+      run();
+      if (!lastHits.length || $("result").hidden) return;
+      setText(Core.applySuggestions($("input").value, lastHits));
       run();
     });
     $("btn-copy").addEventListener("click", function () {
@@ -86,9 +90,9 @@
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { $("btn-copy").textContent = "已复制"; setTimeout(function () { $("btn-copy").textContent = "复制文本"; }, 1500); });
     });
     $("cats").addEventListener("change", function () { if ($("input").value.trim()) run(); });
-    $("input").addEventListener("input", function () { $("count").textContent = $("input").value.length + " 字"; });
+    $("input").addEventListener("input", updateCount);
     $("meta").textContent = "词库版本 " + RULES.meta.version + "，整理日期 " + RULES.meta.updated + "。" + RULES.meta.disclaimer;
     if (window.SiteFooter) window.SiteFooter.render();
-    if (location.hash === "#demo") { $("input").value = SAMPLE; run(); }
+    if (location.hash === "#demo") { setText(SAMPLE); run(); }
   });
 })();
